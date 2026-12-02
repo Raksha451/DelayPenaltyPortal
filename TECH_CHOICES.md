@@ -1,23 +1,25 @@
-# Technology Choices - Delay Penalty Portal
+# Tech Choices
 
-## Language: Kotlin
-- **Conciseness and Safety**: Kotlin reduces boilerplate code and provides null-safety, which is critical for handling delivery logs where data might be missing or malformed.
-- **Coroutines**: Essential for asynchronous database operations with Room, ensuring the UI remains responsive during data imports and calculations.
+## Tools used
+Kotlin, Jetpack Compose, Room (SQLite). Git/GitHub for version control.
 
-## UI Framework: Jetpack Compose
-- **Declarative UI**: Simplifies the creation of dynamic lists (like vendor payout statements) and handles state changes more efficiently than the traditional View system.
-- **Speed of Development**: Allows for rapid prototyping of the MindMatrix Industry Simulation requirements.
+### (a) Why I picked Room (SQLite) for storage
+Payout statements must still be there after the app restarts, and every calculation must be saved as an audit trail. Room saves data in SQLite on the phone, so nothing is lost when the app closes.
 
-## Database: Room (SQLite)
-- **Local Persistence**: Ensures that delivery records and penalty calculations are saved across app restarts.
-- **Type Safety**: Room provides compile-time checks for SQL queries, reducing runtime errors.
-- **Integration**: Works seamlessly with Kotlin Coroutines and Flow for real-time UI updates when data changes.
+It also fits the problem well:
+- **Primary Key Safety**: The delivery ID is the primary key, so the same delivery cannot be saved twice.
+- **Efficient Aggregation**: One query adds up each vendor's payout, penalties and net payable.
+- **Transaction Safety**: Saving is safe: a record is either fully saved or not saved at all.
 
-## Architecture: MVVM (Model-View-ViewModel)
-- **Separation of Concerns**:
-    - `data/`: Handles Room entities, DAOs, and the database instance.
-    - `logic/`: Contains pure Kotlin logic for penalty calculations (5% flat rate) and SLA validation, making it easy to unit test.
-    - `ui/`: Compose-based screens driven by ViewModels that manage UI state and interact with the data layer.
+I used Room in my earlier Android apps (FridgeMate and Grama Kalyana Sports), so I know how tables and queries work. Kotlin and Jetpack Compose are the same tools I used at MindMatrix, so I can build and explain every part of the app myself.
 
-## Financial Representation: Long (Paise)
-- **Precision**: To avoid the known rounding issues with `Float` or `Double` in financial applications, all monetary values are stored as `Long` representing paise (1/100th of a rupee). This ensures that the 5% penalty calculation remains mathematically accurate.
+### (b) Alternative I considered and skipped
+Saving the results in a plain CSV or JSON file. It would work, but I would have to write my own code to catch duplicate delivery IDs and to calculate vendor totals. Also, if the app closed while writing, the file could be left broken. Room handles these problems for me.
+
+### (c) What breaks if daily data grows 10x
+- **List Performance**: Showing every delivery in one long list would become slow. *Fix: load the list in pages.*
+- **Search Latency**: Looking up a delivery or a vendor would take longer. *Fix: add an index on those columns (the vendor column already has one).*
+- **Import Blocking**: Importing a very large file could freeze the screen. *Fix: import in smaller batches in the background.*
+- **Calculation Overhead**: The vendor summary would be recalculated over many more rows. *Fix: keep running totals, or calculate only for the selected date range.*
+
+I have not tested with 10x data. These are the problems I expect and how I would fix them.
