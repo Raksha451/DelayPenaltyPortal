@@ -1,19 +1,17 @@
 package com.example.delaypenaltyportal.ui
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -26,35 +24,137 @@ fun AddDeliveryScreen(vm: PortalViewModel) {
     var sla by remember { mutableStateOf("30") }
     var payout by remember { mutableStateOf("") }
 
-    val field = Modifier.fillMaxWidth()
+    val scrollState = rememberScrollState()
 
     Column(
-        modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState())
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .verticalScroll(scrollState),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Add Delivery")
-        OutlinedTextField(id, { id = it }, field, label = { Text("Delivery ID") }, singleLine = true)
-        OutlinedTextField(vendor, { vendor = it }, field, label = { Text("Vendor") }, singleLine = true)
-        OutlinedTextField(contract, { contract = it }, field, label = { Text("Contract") }, singleLine = true)
-        OutlinedTextField(scheduled, { scheduled = it }, field,
-            label = { Text("Scheduled (yyyy-MM-dd HH:mm)") }, singleLine = true)
-        OutlinedTextField(actual, { actual = it }, field,
-            label = { Text("Actual (yyyy-MM-dd HH:mm)") }, singleLine = true)
-        OutlinedTextField(sla, { sla = it }, field,
-            label = { Text("SLA window (minutes)") }, singleLine = true)
-        OutlinedTextField(payout, { payout = it }, field,
-            label = { Text("Payout (₹)") }, singleLine = true)
+        Text(
+            text = "Manual Entry",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        
+        Text(
+            text = "Enter delivery details to calculate penalty and record the transaction.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.outline
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = id,
+                    onValueChange = { id = it },
+                    label = { Text("Delivery ID") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = vendor,
+                    onValueChange = { vendor = it },
+                    label = { Text("Vendor Name") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = contract,
+                    onValueChange = { contract = it },
+                    label = { Text("Contract Ref") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = scheduled,
+                    onValueChange = { scheduled = it },
+                    label = { Text("Scheduled Time") },
+                    placeholder = { Text("2026-12-03 14:30") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = actual,
+                    onValueChange = { actual = it },
+                    label = { Text("Actual Time") },
+                    placeholder = { Text("2026-12-03 15:15") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = sla,
+                    onValueChange = { sla = it },
+                    label = { Text("SLA Window (mins)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = payout,
+                    onValueChange = { payout = it },
+                    label = { Text("Payout (₹)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true
+                )
+            }
+        }
 
         Button(
-            modifier = Modifier.padding(top = 12.dp),
             onClick = {
                 vm.addDelivery(id, vendor, contract, scheduled, actual, sla, payout) {
                     id = ""; scheduled = ""; actual = ""; payout = ""
                 }
-            }
-        ) { Text("Save") }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Calculate & Save Delivery")
+        }
 
         if (vm.message.isNotEmpty()) {
-            Text(vm.message, modifier = Modifier.padding(top = 12.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = if (vm.message.contains("Error", ignoreCase = true) || vm.message.contains("exists")) 
+                    MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    text = vm.message,
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (vm.message.contains("Error", ignoreCase = true) || vm.message.contains("exists")) 
+                        MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
         }
+        
+        Spacer(modifier = Modifier.height(32.dp))
     }
 }
