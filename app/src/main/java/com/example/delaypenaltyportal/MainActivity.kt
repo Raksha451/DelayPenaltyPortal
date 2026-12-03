@@ -22,6 +22,7 @@ import com.example.delaypenaltyportal.ui.DeliveriesScreen
 import com.example.delaypenaltyportal.ui.PortalViewModel
 import com.example.delaypenaltyportal.ui.SummaryScreen
 import com.example.delaypenaltyportal.ui.theme.DelayPenaltyPortalTheme
+import com.example.delaypenaltyportal.ui.ImportScreen
 
 class MainActivity : ComponentActivity() {
     private val vm: PortalViewModel by viewModels()
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             DelayPenaltyPortalTheme {
                 var tab by remember { mutableIntStateOf(0) }
-                val titles = listOf("Add", "Deliveries", "Vendor Summary")
+                val titles = listOf("Add", "Import", "Deliveries", "Vendor Summary")
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Column(modifier = Modifier.padding(innerPadding)) {
@@ -44,7 +45,8 @@ class MainActivity : ComponentActivity() {
                         }
                         when (tab) {
                             0 -> AddDeliveryScreen(vm)
-                            1 -> DeliveriesScreen(vm)
+                            1 -> ImportScreen(vm)
+                            2 -> DeliveriesScreen(vm)
                             else -> SummaryScreen(vm)
                         }
                     }
