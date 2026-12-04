@@ -1,7 +1,6 @@
 # Delay Penalty Portal
 
-A client contract and delivery-delay penalty tool for **Vanguard MedLogix**,
-built for the MindMatrix Industry Simulation (Track A, Version 1.0).
+A client contract and delivery-delay penalty app for **Vanguard MedLogix**.
 
 ## The problem
 Vanguard MedLogix is a healthcare logistics company that manages 40+
@@ -10,8 +9,10 @@ are tracked by hand in spreadsheets and emails. This causes billing
 disputes with hospitals and an estimated 15% revenue loss.
 
 ## What this app does
-1. **Imports delivery logs.** Reads scheduled vs. actual delivery records
-   from a CSV file and saves them.
+1. **Adds delivery records in two ways.**
+   - **CSV import:** reads scheduled vs. actual delivery records from a
+     CSV file and saves them.
+   - **Manual entry:** lets you type a single delivery into a form.
 2. **Calculates delays and penalties.** A delivery that arrives after its
    promised SLA window is marked Late, and a flat 5% penalty is deducted
    from that delivery's vendor payout.
@@ -26,6 +27,8 @@ disputes with hospitals and an estimated 15% revenue loss.
 ## Assumptions
 - A delivery is late if its actual time is after the scheduled time plus
   its SLA window.
+- The penalty is a flat 5% of the delivery's vendor payout, whatever the
+  length of the delay.
 - Money is stored in paise (whole numbers), so the 5% calculation has no
   rounding errors.
 
@@ -46,6 +49,10 @@ ui/      Compose screens and ViewModel
 2. Let Gradle finish syncing.
 3. Run the app on an emulator or a connected phone.
 
+## Testing
+The delay and penalty calculation (`logic/`) has unit tests. Run them from
+Android Studio, or with `./gradlew test`.
+
 ## Status
-Version 1.0 in progress. See `TECH_CHOICES.md` for the reasons behind the
+Version 1.0 is complete. See `TECH_CHOICES.md` for the reasons behind the
 technology choices.
