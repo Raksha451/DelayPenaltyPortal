@@ -16,7 +16,7 @@ I have used Room, Kotlin and Jetpack Compose in my earlier apps, so i am familia
 
 ## (b) One alternative I considered and skipped
 
-Using a plain CSV or JSON file as the place to keep the data, instead of only reading CSV files for import. It would work, but I would have to write my own code to catch duplicate delivery IDs and to work out vendor totals. Also, if the app closed while writing, the file could be left broken. Room handles these problems for me.
+Storing everything in a plain CSV or JSON file instead of a database. It would work for saving data, but a file is like a notebook: it does no checking. I would have to write my own code to spot repeated delivery IDs and to add up each vendor's totals. Also, if the app closed in the middle of saving, the file could be left half-written and broken. Room already does these jobs for me, so I chose it.
 
 ## (c) What breaks if daily data grows 10x
 
