@@ -12,7 +12,7 @@ It also fits this problem well:
 - **Easy totals:** One query adds up each vendor's payout, penalties and net payable.
 - **Safe saving:** A record is either fully saved or not saved at all.
 
-I have used Room in my earlier apps (FridgeMate and Grama Kalyana Sports), and Kotlin and Jetpack Compose, so I can build and explain every part of this app myself.
+I have used Room, Kotlin and Jetpack Compose in my earlier apps, so i am familiar with it.
 
 ## (b) One alternative I considered and skipped
 
